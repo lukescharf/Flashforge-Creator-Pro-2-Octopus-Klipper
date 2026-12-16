@@ -204,6 +204,62 @@ The single-tool and COPY/MIRROR profiles use the slicer's first temperature
 entry (`[0]`). Their start macros select the physical head or heads; this is
 why the T1-only example still uses `first_layer_temperature[0]`.
 
+### Startup edge priming
+
+All five startup modes use tool-specific edge priming after their temperature
+waits and before establishing final print motion:
+
+| Startup | Prime lines | Final motion |
+| --- | --- | --- |
+| T0 | `PRIME_LINE_T0` | T0, locked |
+| T1 | `PRIME_LINE_T1` | T1, locked |
+| COPY | T0, then T1 | TCOPY, locked |
+| MIRROR | T0, then T1 | T0 then TMIRROR, locked |
+| IDEX | Each enabled nozzle, T0 then T1 | Requested initial tool, unlocked |
+
+Priming is independent: each variant selects its nozzle and parks the other.
+COPY/MIRROR synchronization is enabled only after priming finishes.
+IDEX primes a nozzle only when its requested temperature exceeds
+`_FFCP2.extruder_min_temp`, matching its heating/wait condition.
+
+`PRIME_LINE_T0` draws down the left edge; `PRIME_LINE_T1` draws down the right.
+Both default to Y145 -> Y0, toward the front, at Z0.3 and F1200.
+The shared `prime_line_y_min` and `prime_line_y_max` settings in `_FFCP2`
+in `config/printer.cfg` define the build-area Y bounds, matching the slicer
+profiles. Each line spans their intersection with the selected tool's travel
+limits, accounting for its active coordinate offsets.
+Default extrusion is 0.075 mm filament per millimetre of line: 10.875 mm
+total for the full 145 mm span.
+Each line ends with a 1 mm lift and no retraction.
+
+Set `prime_line_t0_x` and `prime_line_t1_x` in
+[`config/printer.cfg`](../config/printer.cfg) to the outermost verified
+positions that keep the complete bead on the installed plate, accounting for
+the normal tool offsets. The provisional values are -14 and 214 mm.
+Carriage travel limits include off-bed parking and are not plate edges.
+Reserve the prime-line strips from models, supports, skirts, and brims.
+
+For manual use, home first, provide raised-Z parking clearance, heat the
+selected nozzle, and leave mode changes unlocked:
+
+```gcode
+PRIME_LINE_T0
+PRIME_LINE_T1
+```
+
+Optional `X` overrides that tool's configured line position. `E` overrides
+`abs(Y2-Y1) * FLOW`, so extrusion scales with line length unless `E` is given.
+`Y1` and `Y2` independently override the start and end Y coordinates.
+For example, `Y1=70 Y2=20` requests a shorter 50 mm line.
+Parsing state is restored, but tool selection, offsets,
+fans, sensors, and physical position retain the changes made by priming.
+These commands do not heat or wait for temperature.
+
+The former `PRIME_LINE` command is removed. Replace external calls with the
+appropriate tool-specific variant and migrate `X1`/`X2`/`Y` to `X`/`Y1`/`Y2`.
+Bundled machine start G-code already calls `START_PRINT_*`; do not add extra
+prime-line calls there. Startup lines do not replace IDEX tool-change towers.
+
 ### Chamber temperature, fans, and end G-code
 
 None of the `START_PRINT_*` macros reads `CHAMBER_TEMP`. Chamber control uses
@@ -301,8 +357,8 @@ select the carriage and extruder, and manage offsets, fans, and sensors.
 
 The start sequence is delegated to this repository's `START_PRINT_*` macros,
 rather than assuming a Voron installation's `PRINT_START` parameters or its
-gantry-leveling and bed-mesh sequence. Single-tool and COPY/MIRROR startup call
-`PRIME_LINE`; native IDEX startup does not. All modes inherit the explicit
+gantry-leveling and bed-mesh sequence. All five modes use the tool-specific
+prime-line sequence described above. All modes inherit the explicit
 controlled-cooldown/end sequence described above. The machine pause G-code
 field is empty even though the firmware provides a `PAUSE` macro.
 
@@ -336,9 +392,9 @@ Two nozzles can run at different temperatures, but the bed and chamber remain
 shared resources; the materials must be suitable for the same environment.
 
 The unused-tool placeholder is not a printable material: its zero temperature
-causes the IDEX start macro to skip that nozzle's heating/wait branches. It does
-not itself disable toolpaths or turn off an already-hot nozzle. Use the T0/T1
-machine profiles for ordinary single-head jobs.
+causes the IDEX start macro to skip that nozzle's heating, waits, and priming.
+It does not itself disable toolpaths or turn off an already-hot nozzle. Use the
+T0/T1 machine profiles for ordinary single-head jobs.
 
 All seven filament bases have `enable_pressure_advance=0`. Their stored
 `pressure_advance=0.02` value therefore does not enable a slicer-driven pressure

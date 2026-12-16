@@ -116,8 +116,11 @@ resources. Preserve upstream notices when redistributing adapted material.
   Corrected the documented MIRROR width to 94.5 mm to match the macros and
   40 mm carriage-separation limit.
 - **2026-11-05 — Startup priming lines.** Added configurable `PRIME_LINE`
-  and called it after heating in T0, T1, COPY, and MIRROR startup. COPY/MIRROR
-  prime both nozzles through synchronized motion; IDEX startup remains unchanged.
+  and called it after heating in T0, T1, COPY, and MIRROR startup. This original
+  synchronized-priming scheme is superseded by `PRIME_LINE_T0` and
+  `PRIME_LINE_T1`: independent left/right edge lines before final motion setup,
+  including enabled nozzles in IDEX. See
+  [Startup edge priming](doc/05-Slicer-Setup.md#startup-edge-priming).
 - **2026-11-04–11 — Pause and filament-runout handling.** Improved `PAUSE` /
   `RESUME` to preserve G-code and dual-carriage state, report the pause reason,
   and avoid overwriting saved state on repeated pause requests. Refined filament
