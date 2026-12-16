@@ -157,7 +157,7 @@
     "parking_pos_retraction": "92",
     "pellet_modded_printer": "0",
     "preferred_orientation": "0",
-    "print_host": "",
+    "print_host": "ffcp2.clusterbee.net",
     "print_host_webui": "",
     "printable_area": [
         "0x0",
