@@ -306,6 +306,7 @@ includes the hardware configuration and nine macro topic files, all in the same
 | [`Lighting.cfg`](../config/Lighting.cfg) | Startup lighting and the continuous chamber LED status template. |
 | [`Filament.cfg`](../config/Filament.cfg) | Filament loading/unloading, nozzle cleaning, and priming. |
 | [`Calibration.cfg`](../config/Calibration.cfg) | The `Z_ENDSTOP_CALIBRATE` override. |
+| [`First_Layer.cfg`](../config/First_Layer.cfg) | Interactive first-layer tuning and T0/T1 nozzle-height comparison. |
 | [`Print_Start.cfg`](../config/Print_Start.cfg) | All `START_PRINT*` entry points and their shared startup helper. |
 | [`Print_Control.cfg`](../config/Print_Control.cfg) | Pause, resume, idle timeout, print completion, and cancellation. |
 

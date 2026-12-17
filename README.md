@@ -33,7 +33,7 @@ reviewing configuration changes.
 | [3. Printed Parts](doc/03-Printed-Parts.md) | Part purposes, installation locations, photo placeholders, and printing considerations. |
 | [4. Physical Conversion](doc/04-Physical-Conversion.md) | Controller installation, wiring references, safety, and staged first-power-on checks. |
 | [5. Slicer Setup](doc/05-Slicer-Setup.md) | OrcaSlicer, the five print modes, printable areas, and start G-code. |
-| [6. Calibration](doc/06-Calibration.md) | Heater PID, bed leveling, nozzle alignment, XY offsets, filament shrinkage, and skew. |
+| [6. Calibration](doc/06-Calibration.md) | Heater PID, bed leveling, nozzle alignment, [first-layer wizard](doc/06-Calibration.md#first-layer-wizard), XY offsets, filament shrinkage, and skew. |
 | [90. Klipper G-Code Style Guide](doc/90-GCODE-Style-Guide.md) | Voron-informed formatting, macro-scoped documentation, state handling, and review standards. |
 
 **Repository layout:**

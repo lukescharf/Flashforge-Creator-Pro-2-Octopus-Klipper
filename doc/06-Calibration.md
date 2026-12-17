@@ -71,6 +71,66 @@ materials need their own filament profiles and calibration.
 12. Perform the standard Klipper Z-offset calibration to set your actual
     Z-offset.
 
+## First-layer wizard
+
+Prerequisites:
+1. Level the bed
+2. Match the nozzle heights (physical calibration with washers)
+3. `Z_ENDSTOP_CALIBRATE`
+
+Next, run `FIRST_LAYER_CALIBRATION` from Mainsail or KlipperScreen. It prints
+its own pattern; no slicer file is needed. Use an idle printer with a clear
+plate, loaded filament and clean nozzles. Verify the configured edge prime
+positions in `printer.cfg` before first use. The pattern assumes the FFCP2
+shared print area and the project's 0.4 mm nozzles.
+
+1. Select **Left (T0)** as the reference, then select the material. The
+   material button starts heating. Presets are in
+   [`First_Layer.cfg`](../config/First_Layer.cfg) (bed, nozzle in °C).
+   The wizard heats the bed and selected nozzle(s); arrange any chamber
+   preheat separately. It homes and primes once temperatures are within
+   4% of the bed target and 2% of the nozzle target.
+2. Watch the seven passes across the rear of the plate. Use the **dialog**
+   buttons to change clearance by 0.01 or 0.05 mm, up to ±0.10 mm in total.
+   Minus brings the nozzle closer; plus increases clearance. Allow queued
+   moves to finish before judging a change. Use **Reset adjustment** to
+   return to the configured clearance. Avoid other motion or offset controls.
+3. Choose **Print patch** or let the meander finish. Inspect the roughly
+   25 mm square at the front. Gaps between strands suggest moving closer;
+   raised ridges suggest increasing clearance. Aim for joined lines with a
+   smooth surface. Each patch uses a fixed adjustment, 0.20 mm layer height,
+   0.48 mm nominal line width and 15 mm/s. Adjust and print again if needed.
+   There is room for three patches, left to right.
+4. **Save global Z and restart** appears for a nonzero correction tested on
+   the latest patch. This applies just the adjustment to the shared physical
+   endstop using `Z_OFFSET_APPLY_ENDSTOP` and `SAVE_CONFIG`. It affects
+   **both tools** and restarts Klipper. Resolve other pending configuration
+   changes first. If the original clearance was correct, use **Discard / stop**.
+
+
+**Custom temperatures:** These examples skip the menus and start heating
+immediately:
+
+```gcode
+FIRST_LAYER_CALIBRATION TOOL=0 BED_TEMP=90 EXTRUDER_TEMP=240
+FIRST_LAYER_COMPARE BED_TEMP=90 EXTRUDER_TEMP=250
+```
+
+**Compare both** (`FIRST_LAYER_COMPARE`) prints two neighboring patches
+sequentially, T0 on the left and T1 on the right. Use the same filament
+in both. The test retains XY registration but temporarily ignores relative
+nozzle Z corrections, as both nozzles share one Z axis in COPY/MIRROR.
+It turns off heat after printing and offers no save. If the patches differ,
+check tramming, extrusion and nozzle shims before changing global Z.
+
+**Stopping:** Closing the dialog alone does not stop the test. Run
+`FIRST_LAYER_CALIBRATION` without arguments to reopen it, or use
+`FIRST_LAYER_ABORT` to discard. Pause, cancel and timeouts also discard.
+Allow up to 15 minutes for startup and the meander; each patch and inspection
+has a five-minute timeout. Cleanup turns off all heaters (including chamber),
+parks if homed, and leaves the last tool selected with its configured offsets.
+The wizard uses macros rather than a file print, so use its dialog for progress.
+
 ## IDEX XY-Offset Calibration
 
 1. Print an [XY-Offset Calibration test][xy-offset-test] in IDEX/TOOLCHANGER mode.
